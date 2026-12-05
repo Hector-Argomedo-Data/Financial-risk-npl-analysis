@@ -1,29 +1,38 @@
 import os
 import pandas as pd
 from google.colab import drive
-drive.mount('/content/drive')
-ruta_proyecto = '/content/drive/MyDrive/Caso de estudio 1 Morosidad bancos/Hojas de calculos/Meses listos'
-ruta_destino_csv = os.path.join(ruta_proyecto, 'CSV')
 
-if not os.path.exists(ruta_destino_csv):
-    os.makedirs(ruta_destino_csv)
-    print(f"Carpeta creada: {ruta_destino_csv}")
-archivos_procesados = 0
-for raíz, directorios, archivos in os.walk(ruta_proyecto):
-    if 'CSV' in raíz or 'original' in raíz.lower():
+drive.mount('/content/drive')
+
+project_path = '/content/drive/MyDrive/Case_Study_1_Bank_Delinquency/Spreadsheets/Ready_Months'
+csv_output_path = os.path.join(project_path, 'CSV')
+
+if not os.path.exists(csv_output_path):
+    os.makedirs(csv_output_path)
+    print(f"Folder created: {csv_output_path}")
+
+processed_files = 0
+
+for root, dirs, files in os.walk(project_path):
+    if 'CSV' in root or 'original' in root.lower():
         continue
-    for archivo in archivos:
-        if archivo.endswith('.xlsx') or archivo.endswith('.xls'):
-            ruta_excel = os.path.join(raíz, archivo)
+    for file in files:
+        if file.endswith('.xlsx') or file.endswith('.xls'):
+            excel_path = os.path.join(root, file)
             try:
-                xls = pd.ExcelFile(ruta_excel)
-                for nombre_hoja in xls.sheet_names:
-                    df = pd.read_excel(xls, sheet_name=nombre_hoja)
-                    nombre_csv = f"{nombre_hoja}.csv" if len(xls.sheet_names) > 1 else f"{os.path.splitext(archivo)[0]}.csv"
-                    ruta_salida = os.path.join(ruta_destino_csv, nombre_csv)
-                    df.to_csv(ruta_salida, index=False, encoding='utf-8')
-                    print(f"✅ Convertido: {nombre_csv}")
-                    archivos_procesados += 1
+                xls = pd.ExcelFile(excel_path)
+                for sheet_name in xls.sheet_names:
+                    df = pd.read_excel(xls, sheet_name=sheet_name)
+                    csv_name = (
+                        f"{sheet_name}.csv"
+                        if len(xls.sheet_names) > 1
+                        else f"{os.path.splitext(file)[0]}.csv"
+                    )
+                    output_path = os.path.join(csv_output_path, csv_name)
+                    df.to_csv(output_path, index=False, encoding='utf-8')
+                    print(f"✅ Converted: {csv_name}")
+                    processed_files += 1
             except Exception as e:
-                print(f"❌ No funciona {archivo}: {e}")
-print(f"\n Completado bien /CSV: {archivos_procesados}")
+                print(f"❌ Failed {file}: {e}")
+
+print(f"\nSuccessfully completed in /CSV: {processed_files}")
